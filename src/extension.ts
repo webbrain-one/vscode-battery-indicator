@@ -41,11 +41,8 @@ export class BatteryIndicatorController {
 	private disposable: Disposable
 
 	constructor(batteryIndicator: BatteryIndicator) {
-		let subscriptions: Disposable[] = []
-		batteryIndicator.updateStatus()
-		window.onDidChangeActiveTextEditor(batteryIndicator.updateStatus, subscriptions)
-		batteryIndicator.updateStatus()
-		this.disposable = Disposable.from(...subscriptions)
+		this.batteryIndicator = batteryIndicator
+		this.disposable = Disposable.from()
 	}
 
 	dispose() {
@@ -110,6 +107,7 @@ export class BatteryIndicator {
 			.then(batteryInformation => {
 				const [ powerLevel, isCharging ] = batteryInformation
 				this.updateStatusBarText(powerLevel, isCharging)
+				this.startPolling()
 			})
 			.catch(() => this.dispose())
 	}
